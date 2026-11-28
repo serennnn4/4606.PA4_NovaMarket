@@ -72,11 +72,16 @@ PRIMERO, SQL Server Management Studio (SSMS) y conectarse a la instancia local c
   * El analista (usr_analista_andres) consulta reportes y totales de ventas, pero no puede modificar ningún pedido.
   * El administrador (usr_admin_rosa) accede sin restricciones a todas las tablas y operaciones.
 
+<img width="996" height="739" alt="image" src="https://github.com/user-attachments/assets/e6c085d8-1454-46d0-bc3c-43d09adbfdd6" />
 
 * Se eligió la Autenticación Mixta para separar la administración local del servidor (Windows) de los accesos operativos de la tienda (logins SQL), permitiendo gestionar cuentas independientes del sistema operativo.
 * En lugar de asignar permisos usuario por usuario, se crearon 4 roles alineados a los cargos de dbo.Empleado (rol_admin, rol_vendedor, rol_almacenero y rol_analista) aplicando GRANT y DENY por tabla y columna para evitar borrados accidentales, cambios de precio no autorizados o fuga de datos.
+
+<img width="350" height="669" alt="image" src="https://github.com/user-attachments/assets/7404b066-75ee-4e55-b289-2cb8795d12c6" />
+
 * Mientras los roles controlan quién ingresa y qué puede hacer, la Clave Maestra, el certificado (cert_NovaMarket) y la clave simétrica (sk_NovaMarket) protegen los datos almacenados en disco, las copias de seguridad y la conexión, además de servir para firmar módulos T-SQL.
 
+<img width="341" height="355" alt="image" src="https://github.com/user-attachments/assets/2b4034b3-f5bb-4ed4-aa5f-1ed80806173f" />
 
 
 
