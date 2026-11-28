@@ -64,6 +64,7 @@ PRIMERO, SQL Server Management Studio (SSMS) y conectarse a la instancia local c
 ### Actividad 4 
 * Se verificó que la instancia trabaje en Modo Mixto y se auditó mediante vistas del sistema que los 4 logins quedaron enlazados a sus respectivos usuarios, roles y objetos criptográficos (cert_NovaMarket y sk_NovaMarket.
 
+<img width="503" height="582" alt="image" src="https://github.com/user-attachments/assets/a0202d67-9a8d-46b9-a190-3d2f4aa1054f" />
 
 * Se ejecutaron las pruebas simulando cada perfil con EXECUTE AS USER dentro de transacciones con ROLLBACK para no alterar los datos reales:
   * El vendedor (usr_vendedor_martin) registra pagos con éxito, pero el motor le bloquea leer Empleado y eliminar registros en Pedido.
