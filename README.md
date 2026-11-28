@@ -21,3 +21,51 @@ Se diseñó el siguiente proyecto para la organización **NovaMarket**, empresa 
 ## Objetivo:
 Aplicar triggers, funciones, cursores y perfiles de acceso en SQL Server para automatizar tareas diarias y proteger la información de la empresa según el rol de cada usuario.
 
+---
+
+## 🛠️ Desarrollo por Actividades
+Dividimos el desarrollo en los siguientes puntos:  
+
+* **Base de Datos (`00_base_de_datos.sql`):**
+Se realizó el esquema PA4_NovaMarket con 8 tablas (Categoria, Proveedor, Producto, Cliente, Empleado, Pedido, DetallePedido y Pago), aplicando restricciones PRIMARY KEY, FOREIGN KEY, UNIQUE y CHECK, además de cargar los datos de prueba iniciales que sirven de base común para todo el equipo.
+
+* **Actividad 1 – Desencadenantes (`01_Actividad_Triggers.sql`):**
+Se implementaron dos triggers DML utilizando las tablas virtuales inserted y deleted: trg_Cliente_CambioCiudad (AFTER UPDATE sobre Cliente), que registra automáticamente en AuditoriaCliente la ciudad anterior y la nueva junto al usuario y fecha; y trg_Detalle_DescuentaStock (AFTER INSERT sobre DetallePedido), que valida si hay inventario disponible antes de descontar el stock en Producto, cancelando la operación con ROLLBACK y THROW si el stock es insuficiente.
+
+* **Actividad 2 – Funciones Escalares y de Tabla (`02_Actividad_Funciones.sql`):**
+Se encapsularon cálculos y consultas frecuentes del negocio creando dos funciones definidas por el usuario: la función escalar dbo.fn_TotalPedido, que recibe un @PedidoID y devuelve el monto total aplicando descuentos; y la función de tabla en línea dbo.fn_ProductosBajoStock, que retorna los productos activos cuyo stock es menor o igual al mínimo requerido junto con su proveedor para gestionar reposiciones.
+
+* **Actividad 3 – Cursores y Evaluación Crítica (`03_Actividad_Cursores.sql`):**
+
+* **Actividad 4 – Autenticación, Usuarios, Roles y Seguridad (`04_Actividad_SeguridadAutenticacion.sql`):**
+Implementamos el modelo de seguridad bajo **Autenticación Mixta** (Windows + SQL Server), creando 4 inicios de sesión (login_admin_rosa, login_vendedor_martin, login_almacen_sofia, login_analista_andres) vinculados a 4 roles alineados con los cargos de dbo.Empleado (rol_admin, rol_vendedor, rol_almacenero y rol_analista). Se aplicaron permisos granulares DCL (GRANT y DENY a nivel de tabla y columna), se configuró la cadena criptográfica (MASTER KEY, cert_NovaMarket y sk_NovaMarket) y se validaron accesos y bloqueos mediante EXECUTE AS USER, TRY/CATCH y transacciones reversibles
+
+
+
+## 💡Solución propuesta:
+* Entregamos scripts SQL modulares e idempotentes que se ejecutan secuencialmente sobre PA4_NovaMarket sin errores de duplicidad al re-ejecutarse
+* Automatizamos auditorías y control de inventario en tiempo real directamente desde el motor mediante trg_Cliente_CambioCiudad y trg_Detalle_DescuentaStock, asegurando que ninguna inserción o actualización omita las reglas del negocio.
+* Estandarizamos el cálculo de totales y alertas de reposición con fn_TotalPedido y fn_ProductosBajoStock, contrastando cuándo conviene devolver un valor escalar frente a un conjunto tabular combinable con JOIN.
+* Evaluamos críticamente el recorrido secuencial fila por fila mediante cursores frente a operaciones basadas en conjuntos, sustentando su impacto en memoria, bloqueos y escalabilidad.
+* Implementamos un control de acceso basado en roles bajo el **principio de mínimo privilegio**, complementado con claves maestras, claves simétricas y certificados digitales para proteger los datos en reposo y en tránsitO
+
+## 👇Indicaciones para ejecutar:
+
+Abrir SQL Server Management Studio (SSMS) y conectarse a la instancia local con Autenticación de Windows (asegurándose de tener habilitado el *Modo Mixto* si se desea probar conexión directa con los logins SQL) Ejecutar los scripts completos (F5) en el siguiente orden:
+
+1. Ejecutar el script base del proyecto (`00_base_de_datos.sql`) para crear la base de datos PA4_NovaMarket, sus 8 tablas y cargar los datos iniciales
+2. Abrir y ejecutar el script de la **Actividad 1** (`01_Actividad_Triggers.sql`) para crear AuditoriaCliente, compilar los triggers y correr las pruebas de cambio de ciudad y descuento de stock
+3. Abrir y ejecutar el script de la **Actividad 2** (`02_Actividad_Funciones.sql`) para crear fn_TotalPedido y fn_ProductosBajoStock y visualizar sus consultas de consumo
+4. Abrir y ejecutar el script de la **Actividad 3** (`03_Actividad_Cursores.sql`)
+5. Abrir y ejecutar el script de la **Actividad 4** (`04_Actividad_SeguridadAutenticacion.sql`) para verificar el modo de autenticación, crear logins, roles, usuarios y objetos criptográficos, auditar metadatos y correr la batería de pruebas de permisos (EXECUTE AS USER).
+
+## 📸Evidencias:
+
+## 🎯Conclusiones:
+* El uso de **desencadenantes (Triggers)** con las tablas virtuales inserted y deleted permite auditar cambios sensibles (trg_Cliente_CambioCiudad) y validar reglas que cruzan múltiples tablas (trg_Detalle_DescuentaStock) de forma automática desde el servidor, sin depender de validaciones externas.
+
+* Las **funciones escalares y de tipo tabla** (fn_TotalPedido y fn_ProductosBajoStock) modularizan la lógica de negocio de NovaMarket; mientras las escalares resuelven cálculos puntuales dentro de SELECT o WHERE, las funciones de tabla en línea se integran al plan de ejecución como vistas parametrizables, evitando el costo de ejecución fila por fila.
+
+* El análisis de **cursores** confirma que, aunque permiten procesar registros de manera secuencial cuando se requiere lógica fila por fila, generan mayor consumo de memoria, bloqueos y menor escalabilidad frente a las **consultas basadas en conjuntos**.
+
+* La implementación de **roles personalizados bajo Autenticación Mixta** garantiza el principio de mínimo privilegio en NovaMarket mediante restricciones granulares (GRANT y DENY por tabla y columna), mientras que la **Clave Maestra, certificado y clave simétrica** resguardan la confidencialidad de los datos en reposo y en tránsito.
