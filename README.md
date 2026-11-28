@@ -49,9 +49,9 @@ Implementamos el modelo de seguridad bajo **Autenticación Mixta** (Windows + SQ
 * Evaluamos críticamente el recorrido secuencial fila por fila mediante cursores frente a operaciones basadas en conjuntos, sustentando su impacto en memoria, bloqueos y escalabilidad.
 * Implementamos un control de acceso basado en roles bajo el **principio de mínimo privilegio**, complementado con claves maestras, claves simétricas y certificados digitales para proteger los datos en reposo y en tránsitO
 
-## 👇Indicaciones para ejecutar:
+## 👇Indicaciones:
 
-Abrir SQL Server Management Studio (SSMS) y conectarse a la instancia local con Autenticación de Windows (asegurándose de tener habilitado el *Modo Mixto* si se desea probar conexión directa con los logins SQL) Ejecutar los scripts completos (F5) en el siguiente orden:
+PRIMERO, SQL Server Management Studio (SSMS) y conectarse a la instancia local con Autenticación de Windows (asegurándose de tener habilitado el *Modo Mixto* si se desea probar conexión directa con los logins SQL) DESPUÉS, ejecutar los scripts completos (F5) en el siguiente orden:
 
 1. Ejecutar el script base del proyecto (`00_base_de_datos.sql`) para crear la base de datos PA4_NovaMarket, sus 8 tablas y cargar los datos iniciales
 2. Abrir y ejecutar el script de la **Actividad 1** (`01_Actividad_Triggers.sql`) para crear AuditoriaCliente, compilar los triggers y correr las pruebas de cambio de ciudad y descuento de stock
@@ -60,6 +60,37 @@ Abrir SQL Server Management Studio (SSMS) y conectarse a la instancia local con 
 5. Abrir y ejecutar el script de la **Actividad 4** (`04_Actividad_SeguridadAutenticacion.sql`) para verificar el modo de autenticación, crear logins, roles, usuarios y objetos criptográficos, auditar metadatos y correr la batería de pruebas de permisos (EXECUTE AS USER).
 
 ## 📸Evidencias:
+
+### Actividad 4 
+* Se verificó que la instancia trabaje en Modo Mixto y se auditó mediante vistas del sistema que los 4 logins quedaron enlazados a sus respectivos usuarios, roles y objetos criptográficos (cert_NovaMarket y sk_NovaMarket.
+
+
+* Se ejecutaron las pruebas simulando cada perfil con EXECUTE AS USER dentro de transacciones con ROLLBACK para no alterar los datos reales:
+  * El vendedor (usr_vendedor_martin) registra pagos con éxito, pero el motor le bloquea leer Empleado y eliminar registros en Pedido.
+  * El almacenero (usr_almacen_sofia) actualiza el stock en Producto, pero tiene denegado modificar PrecioLista y consultar Pago.
+  * El analista (usr_analista_andres) consulta reportes y totales de ventas, pero no puede modificar ningún pedido.
+  * El administrador (usr_admin_rosa) accede sin restricciones a todas las tablas y operaciones.
+
+
+* Se eligió la Autenticación Mixta para separar la administración local del servidor (Windows) de los accesos operativos de la tienda (logins SQL), permitiendo gestionar cuentas independientes del sistema operativo.
+* En lugar de asignar permisos usuario por usuario, se crearon 4 roles alineados a los cargos de dbo.Empleado (rol_admin, rol_vendedor, rol_almacenero y rol_analista) aplicando GRANT y DENY por tabla y columna para evitar borrados accidentales, cambios de precio no autorizados o fuga de datos.
+* Mientras los roles controlan quién ingresa y qué puede hacer, la Clave Maestra, el certificado (cert_NovaMarket) y la clave simétrica (sk_NovaMarket) protegen los datos almacenados en disco, las copias de seguridad y la conexión, además de servir para firmar módulos T-SQL.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## 🎯Conclusiones:
 * El uso de **desencadenantes (Triggers)** con las tablas virtuales inserted y deleted permite auditar cambios sensibles (trg_Cliente_CambioCiudad) y validar reglas que cruzan múltiples tablas (trg_Detalle_DescuentaStock) de forma automática desde el servidor, sin depender de validaciones externas.
